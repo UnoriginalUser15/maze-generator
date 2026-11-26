@@ -4,8 +4,8 @@ import random as rand
 
 def depth_first(matrix: list):
 
-    start_y = rand.randint(1, len(matrix) - 2)
-    start_x = rand.randint(1, len(matrix[0]) - 2)
+    start_y = rand.randint(1, (len(matrix) - 2))
+    start_x = rand.randint(1, (len(matrix[0]) - 2))
 
     visited = []
 
@@ -19,69 +19,120 @@ def depth_first(matrix: list):
     completed = False
     while completed == False:
 
-        while True:
-            # directions = ["u", "d", "l", "r"]
-            directions = ["u"]
+        result = random_move(matrix, current_y, current_x)
+        new_y: int = result[0]
+        new_x: int = result[1]
+        valid_move: bool = result[2]
 
-            choice = rand.choice(directions)
-            directions.remove(choice)
+        if valid_move == True:
+            matrix[new_y][new_x] = 1
 
-            new_y = current_y
-            new_x = current_x
-            # list used to check all the (relevant) adjacent tiles
-            adj_tiles = []
+            current_y = new_y
+            current_x = new_x
+            
+            visited.append([current_y, current_x])
+        else:
+            previous_tile = visited.pop()
+            current_y = previous_tile[0]
+            current_x = previous_tile[1]
 
-            match choice:
-                case "u":
-                    # checks that negative indexing or edges aren't being hit
-                    if (current_y-2 > 0 and current_y < (len(matrix)-1) and current_x-1 > 0 and current_x+1 < (len(matrix[0])-1)):
-                    
-                        adj_tiles.append(matrix[current_y - 1][current_x - 1]) # tile to west
-                        adj_tiles.append(matrix[current_y - 2][current_x - 1]) # tile to north-west
-                        adj_tiles.append(matrix[current_y - 2][current_x]) # tile to north
-                        adj_tiles.append(matrix[current_y - 2][current_x + 1]) # tile to north east
-                        adj_tiles.append(matrix[current_y - 1][current_x + 1]) # tile to east
-                        # moves tile up 1
-                        if 1 not in adj_tiles:
-                            new_y += 1
-                            print("valid move")
-                            break
-                        else:
-                            print("invalid move")
-                            break
-                    else:
-                        print("invalid move")
-                        break
-                    
-                case "d":
-                    adj_tiles.append(matrix[current_y - 1][current_x - 1]) # tile to west
-                    adj_tiles.append(matrix[current_y - 2][current_x - 1]) # tile to north-west
-                    adj_tiles.append(matrix[current_y - 2][current_x]) # tile to north
-                    adj_tiles.append(matrix[current_y - 2][current_x + 1]) # tile to north east
-                    adj_tiles.append(matrix[current_y - 1][current_x + 1]) # tile to east
-                    # moves tile up 1
-                    if 1 not in adj_tiles:
-                        new_y += 1
-                        break
-                case "l":
-                    pass
-                case "r":
-                    pass
-
-            break
-
-        matrix[new_y][new_x] = 1
-        
-        visited.append(matrix[current_y][current_x])
-
-        current_y = new_y
-        current_x = new_x
-        break
+        if len(visited) == 0:
+            completed = True
 
     return matrix
 
 
-def gen_matrix(width: int, height: int):
+def random_move(matrix: list, current_y: int, current_x: int):
+    """
+    Selects a random move (if valid, if not valid then returns False)\n
+    return new_y, new_x, valid_move
+    """
+    valid_move = False
+    
+    new_y = current_y
+    new_x = current_x
+    
+    for i in range(4):
+        directions = ["u", "d", "l", "r"]
+
+        move = rand.choice(directions)
+        directions.remove(move)
+
+        
+        # list used to check all the (relevant) adjacent tiles
+        adj_tiles = []
+
+        match move:
+            case "u":
+                # checks that a move isn't being made onto the top edge
+                if current_y - 1 != 0:
+                    adj_tiles.append(matrix[current_y - 1][current_x - 1]) # tile to west
+                    adj_tiles.append(matrix[current_y - 2][current_x - 1]) # tile to north-west
+                    adj_tiles.append(matrix[current_y - 2][current_x]) # tile to north
+                    adj_tiles.append(matrix[current_y - 2][current_x + 1]) # tile to north-east
+                    adj_tiles.append(matrix[current_y - 1][current_x + 1]) # tile to east
+                    # moves tile up 1
+                    if 1 not in adj_tiles:
+                        new_y -= 1
+                        valid_move = True
+
+                        return new_y, new_x, valid_move
+                
+            case "d":
+                # checks that a move isn't being made onto the bottom edge
+                if current_y + 1 != len(matrix) - 1:
+                    adj_tiles.append(matrix[current_y + 1][current_x - 1]) # tile to west
+                    adj_tiles.append(matrix[current_y + 2][current_x - 1]) # tile to south-west
+                    adj_tiles.append(matrix[current_y + 2][current_x]) # tile to south
+                    adj_tiles.append(matrix[current_y + 2][current_x + 1]) # tile to south-east
+                    adj_tiles.append(matrix[current_y + 1][current_x + 1]) # tile to east
+                    # moves tile up 1
+                    if 1 not in adj_tiles:
+                        new_y += 1
+                        valid_move = True
+
+                        return new_y, new_x, valid_move
+
+            case "l":
+                # checks that a move isn't being made onto the left edge
+                if current_x - 1 != 0:
+                    adj_tiles.append(matrix[current_y][current_x - 2]) # tile to west
+                    adj_tiles.append(matrix[current_y + 1][current_x - 2]) # tile to south-west
+                    adj_tiles.append(matrix[current_y + 1][current_x - 1]) # tile to south
+                    adj_tiles.append(matrix[current_y - 1][current_x - 2]) # tile to north-west
+                    adj_tiles.append(matrix[current_y - 1][current_x - 1]) # tile to north
+                    # moves tile up 1
+                    if 1 not in adj_tiles:
+                        new_x -= 1
+                        valid_move = True
+
+                        return new_y, new_x, valid_move
+
+            case "r":
+                # checks that no move is being made onto the right edge
+                if current_x + 1 != len(matrix[0]) - 1:
+                    adj_tiles.append(matrix[current_y][current_x + 2]) # tile to east
+                    adj_tiles.append(matrix[current_y + 1][current_x + 2]) # tile to south-east
+                    adj_tiles.append(matrix[current_y + 1][current_x + 1]) # tile to south
+                    adj_tiles.append(matrix[current_y - 1][current_x - 2]) # tile to north-east
+                    adj_tiles.append(matrix[current_y - 1][current_x + 1]) # tile to north
+                    # moves tile up 1
+                    if 1 not in adj_tiles:
+                        new_x += 1
+                        valid_move = True
+
+                        return new_y, new_x, valid_move
+
+        if len(directions) == 0:
+            valid_move = False
+            return new_y, new_x, valid_move
+
+    valid_move = False
+    return new_y, new_x, valid_move
+
+
+
+def gen_zeros_matrix(width: int, height: int):
     """
     Generates a list that contains lists of 0s.\n
     width --> defines how large list of 0s is\n
@@ -99,12 +150,13 @@ if __name__ == "__main__":
     width = int(input("w: "))
     height = int(input("h: "))
     
-    matrix = gen_matrix(width, height)
+    matrix = gen_zeros_matrix(width, height)
 
-    print("----------------- MATRIX ONE ------------------------")
-    for r in matrix:
-        print(r)
     matrix = depth_first(matrix)
-    print("----------------- MATRIX TWO ------------------------")
+
+    print("----------------- MAZE ------------------------")
     for r in matrix:
-        print(r)
+        row = ''.join(list(map(str, r)))
+        row = row.replace("0", "\u2b1b")
+        row = row.replace("1", "\u2b1c")
+        print(row)
