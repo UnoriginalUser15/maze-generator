@@ -7,7 +7,7 @@ def depth_first(matrix: list):
     start_y = rand.randint(1, (len(matrix) - 2))
     start_x = rand.randint(1, (len(matrix[0]) - 2))
 
-    visited = []
+    stack = [[start_y, start_x]]
 
     matrix[start_y][start_x] = 1
     
@@ -30,13 +30,13 @@ def depth_first(matrix: list):
             current_y = new_y
             current_x = new_x
             
-            visited.append([current_y, current_x])
+            stack.append([current_y, current_x])
         else:
-            previous_tile = visited.pop()
+            previous_tile = stack.pop()
             current_y = previous_tile[0]
             current_x = previous_tile[1]
 
-        if len(visited) == 0:
+        if len(stack) == 0:
             completed = True
 
     return matrix
@@ -48,13 +48,12 @@ def random_move(matrix: list, current_y: int, current_x: int):
     return new_y, new_x, valid_move
     """
     valid_move = False
-    
+    directions = ["u", "d", "l", "r"]
+
     new_y = current_y
     new_x = current_x
     
     for i in range(4):
-        directions = ["u", "d", "l", "r"]
-
         move = rand.choice(directions)
         directions.remove(move)
 
@@ -131,6 +130,22 @@ def random_move(matrix: list, current_y: int, current_x: int):
     return new_y, new_x, valid_move
 
 
+def make_start_finish(matrix: list):
+    # creates start
+    for c in range(len(matrix[0])):
+        if matrix[1][c] == 1:
+            matrix[0][c] = 1
+
+            break
+    # creates finish
+    for c in reversed(range(len(matrix[-1]))):
+        if matrix[-2][c] == 1:
+            matrix[-1][c] = 1
+
+            break
+
+    return matrix
+
 
 def gen_zeros_matrix(width: int, height: int):
     """
@@ -153,6 +168,8 @@ if __name__ == "__main__":
     matrix = gen_zeros_matrix(width, height)
 
     matrix = depth_first(matrix)
+
+    matrix = make_start_finish(matrix)
 
     print("----------------- MAZE ------------------------")
     for r in matrix:
