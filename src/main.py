@@ -1,8 +1,9 @@
 import os
 import random as rand
+import time
 
 
-def depth_first(matrix: list):
+def depth_first(matrix: list, animate: bool):
 
     start_y = rand.randint(1, (len(matrix) - 2))
     start_x = rand.randint(1, (len(matrix[0]) - 2))
@@ -35,6 +36,11 @@ def depth_first(matrix: list):
             previous_tile = stack.pop()
             current_y = previous_tile[0]
             current_x = previous_tile[1]
+
+        if animate == True:
+            time.sleep(0.01)
+            os.system("cls")
+            print_matrix(matrix)
 
         if len(stack) == 0:
             completed = True
@@ -161,19 +167,25 @@ def gen_zeros_matrix(width: int, height: int):
     return matrix
 
 
+def print_matrix(m: list):
+    for r in matrix:
+        row = ''.join(list(map(str, r)))
+        row = row.replace("0", "\u2b1c")
+        row = row.replace("1", "\u2b1b")
+        print(row)
+
+
 if __name__ == "__main__":
     width = int(input("w: "))
     height = int(input("h: "))
+
+    animate = bool(int(input("animate?: ")))
     
     matrix = gen_zeros_matrix(width, height)
 
-    matrix = depth_first(matrix)
+    matrix = depth_first(matrix, animate)
 
     matrix = make_start_finish(matrix)
 
     print("----------------- MAZE ------------------------")
-    for r in matrix:
-        row = ''.join(list(map(str, r)))
-        row = row.replace("0", "\u2b1b")
-        row = row.replace("1", "\u2b1c")
-        print(row)
+    print_matrix(matrix)
